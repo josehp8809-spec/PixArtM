@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Subli Art M | Diseño • Sublimación • Creación</title>
+  <title>Subli Art M | Diseño • Sublimación • Corte Láser MDF</title>
+  <meta name="description" content="Taller creativo en Puebla con envíos a todo México: corte láser MDF, esferas navideñas personalizadas, sublimación de tazas y termos, lonas, stickers y diseño gráfico.">
+  <meta name="theme-color" content="#00A896">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Subli Art M">
+  <meta property="og:title" content="Subli Art M | Diseño • Sublimación • Corte Láser">
+  <meta property="og:description" content="Esferas navideñas personalizadas, corte láser MDF, sublimación en alta definición, lonas, stickers y diseño gráfico. Entregas en Puebla y envíos a todo México.">
+  <meta property="og:url" content="https://www.subliartm.com/">
+  <meta property="og:image" content="https://www.subliartm.com/assets/logo.png">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="assets/logo.png">
   
   <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
@@ -812,6 +821,9 @@
           <button onclick="filterGallery('Vinil & Gran Formato')" class="gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-600 hover:text-brand-dark border border-slate-200 shadow-2xs" data-filter="Vinil & Gran Formato">
             Corte Vinil & Lonas
           </button>
+          <button onclick="filterGallery('Edición & Diseño Gráfico')" class="gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-600 hover:text-brand-dark border border-slate-200 shadow-2xs" data-filter="Edición & Diseño Gráfico">
+            Diseño Gráfico
+          </button>
           <button onclick="filterGallery('temporada')" class="gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-red-500/10 to-emerald-500/10 text-red-700 hover:text-red-800 border border-red-300 shadow-2xs flex items-center gap-1.5" data-filter="temporada">
             🎄 Especial Navideño
           </button>
@@ -826,6 +838,7 @@
       <!-- WhatsApp CTA Footer of Gallery -->
       <div class="mt-12 text-center">
         <a href="https://wa.me/5212215873074?text=Hola%20Subli%20Art%20M,%20estoy%20viendo%20su%20galer%C3%ADa%20y%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto" 
+           id="gallery-wa-btn"
            target="_blank" 
            class="inline-flex items-center gap-2 brand-gradient hover:opacity-95 text-white font-heading font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md transition-all transform hover:-translate-y-0.5">
           <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i>
@@ -1123,7 +1136,7 @@
             <!-- Servicio -->
             <div>
               <label class="block text-xs font-heading font-bold text-slate-700 uppercase tracking-wider mb-2">Servicio o Producto</label>
-              <select id="quote-service" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-800 text-sm focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/20 shadow-sm">
+              <select id="quote-service" required class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-800 text-sm focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/20 shadow-sm">
                 <option value="Sublimación (Tazas, Termos, Playeras)">Sublimación (Tazas, Termos, Playeras)</option>
                 <option value="Corte Láser MDF (Letreros, Recuerdos, Centros de mesa)">Corte Láser MDF (Letreros, Recuerdos, Cajas)</option>
                 <option value="Lonas de Gran Formato">Lonas de Gran Formato</option>
@@ -1424,6 +1437,62 @@
       });
     }
 
+    function safeJsAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
+    }
+
+    // Rellenar cotizador automáticamente y desplazar suave al formulario
+    function prefillQuote(serviceName) {
+      const cleanName = (serviceName || '').trim();
+      const select = document.getElementById('quote-service');
+      if (select && cleanName) {
+        const normTarget = cleanName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        let matchedIdx = -1;
+        for (let i = 0; i < select.options.length; i++) {
+          const optText = (select.options[i].text + ' ' + select.options[i].value)
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+          if (optText === normTarget || optText.includes(normTarget)) {
+            matchedIdx = i;
+            break;
+          }
+        }
+        if (matchedIdx !== -1) {
+          select.selectedIndex = matchedIdx;
+        } else {
+          // Si es el título específico de un producto, agregarlo/actualizarlo como primera opción seleccionada
+          let customOpt = document.getElementById('quote-custom-prefill-opt');
+          if (!customOpt) {
+            customOpt = document.createElement('option');
+            customOpt.id = 'quote-custom-prefill-opt';
+            select.insertBefore(customOpt, select.firstChild);
+          }
+          customOpt.value = cleanName;
+          customOpt.textContent = `✨ ${cleanName}`;
+          select.value = cleanName;
+        }
+      }
+
+      const cotizadorSection = document.getElementById('cotizador');
+      if (cotizadorSection) {
+        cotizadorSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setTimeout(() => {
+        const qtyInput = document.getElementById('quote-quantity');
+        if (qtyInput) {
+          qtyInput.focus({ preventScroll: true });
+          qtyInput.classList.add('ring-2', 'ring-brand-teal');
+          setTimeout(() => qtyInput.classList.remove('ring-2', 'ring-brand-teal'), 1800);
+        }
+      }, 550);
+    }
+    window.prefillQuote = prefillQuote;
+
     // Helper para verificar que un producto sea genuinamente de Navidad y descartar Día de Muertos/Halloween
     function isChristmasProduct(prod) {
       if (!prod) return false;
@@ -1482,7 +1551,7 @@
               </div>
             </div>
             <div class="p-5 sm:p-6 pt-0">
-              <button onclick="prefillQuote('${prod.title.replace(/'/g, "\\'")}')" class="w-full py-2.5 rounded-xl festive-gradient text-white font-heading font-bold text-xs hover:opacity-95 transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+              <button onclick="prefillQuote('${safeJsAttr(prod.title)}')" class="w-full py-2.5 rounded-xl festive-gradient text-white font-heading font-bold text-xs hover:opacity-95 transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
                 <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i> Cotizar este trabajo
               </button>
             </div>
@@ -1658,66 +1727,134 @@
     // Configuración WhatsApp
     let WHATSAPP_PHONE = '5212215873074';
 
-    function initDynamicCMS() {
-      // 1. Textos y configuración general
-      const siteContent = JSON.parse(localStorage.getItem('subli_site_content') || 'null');
-      if (siteContent) {
-        if (siteContent.showBanner === false) {
-          const banner = document.getElementById('top-banner-bar');
-          if (banner) banner.style.display = 'none';
-        }
-        if (siteContent.bannerText && document.getElementById('top-banner-text')) {
-          document.getElementById('top-banner-text').textContent = siteContent.bannerText;
-        }
-        if (siteContent.bannerLink && document.getElementById('top-banner-link')) {
-          document.getElementById('top-banner-link').textContent = siteContent.bannerLink;
-        }
-        if (siteContent.heroBadge && document.getElementById('hero-badge-text')) {
-          document.getElementById('hero-badge-text').textContent = siteContent.heroBadge;
-        }
-        if (siteContent.heroTitle && document.getElementById('hero-title')) {
-          document.getElementById('hero-title').innerHTML = siteContent.heroTitle.replace(/(color, arte y precisión|[^<]+)$/, '<span class="brand-text-gradient">$1</span>');
-        }
-        if (siteContent.heroDesc && document.getElementById('hero-desc')) {
-          document.getElementById('hero-desc').textContent = siteContent.heroDesc;
-        }
-        if (siteContent.seasonTitle && document.getElementById('season-title')) {
-          document.getElementById('season-title').innerHTML = `Especial: <span class="season-text-gradient">${siteContent.seasonTitle.replace(/^Especial:\s*/i, '')}</span>`;
-        }
-        if (siteContent.seasonSubtitle && document.getElementById('season-desc')) {
-          document.getElementById('season-desc').textContent = siteContent.seasonSubtitle;
-        }
-        if (siteContent.whatsappPhone) {
-          WHATSAPP_PHONE = siteContent.whatsappPhone;
-          const navWa = document.getElementById('nav-wa-btn');
-          const mobileNavWa = document.getElementById('mobile-nav-wa-btn');
-          const menuWa = document.getElementById('menu-wa-btn');
-          const floatWa = document.getElementById('floating-wa-btn');
-          const quoteMsg = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto`;
-          if (navWa) navWa.href = quoteMsg;
-          if (mobileNavWa) mobileNavWa.href = quoteMsg;
-          if (menuWa) menuWa.href = quoteMsg;
-          if (floatWa) floatWa.href = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20vengo%20de%20su%20p%C3%A1gina%20web`;
+    function applySiteContentToDOM(siteContent) {
+      if (!siteContent) return;
+      const banner = document.getElementById('top-banner-bar');
+      if (banner) {
+        banner.style.display = siteContent.showBanner === false ? 'none' : '';
+      }
+      if (siteContent.bannerText && document.getElementById('top-banner-text')) {
+        document.getElementById('top-banner-text').textContent = siteContent.bannerText;
+      }
+      if (siteContent.bannerLink && document.getElementById('top-banner-link')) {
+        document.getElementById('top-banner-link').textContent = siteContent.bannerLink;
+      }
+      if (siteContent.heroBadge && document.getElementById('hero-badge-text')) {
+        document.getElementById('hero-badge-text').textContent = siteContent.heroBadge;
+      }
+      if (siteContent.heroTitle && document.getElementById('hero-title')) {
+        document.getElementById('hero-title').innerHTML = siteContent.heroTitle.replace(/(color, arte y precisión|[^<]+)$/, '<span class="brand-text-gradient">$1</span>');
+      }
+      if (siteContent.heroDesc && document.getElementById('hero-desc')) {
+        document.getElementById('hero-desc').textContent = siteContent.heroDesc;
+      }
+      if (siteContent.seasonTitle && document.getElementById('season-title')) {
+        document.getElementById('season-title').innerHTML = `Especial: <span class="season-text-gradient">${siteContent.seasonTitle.replace(/^Especial:\s*/i, '')}</span>`;
+      }
+      if (siteContent.seasonSubtitle && document.getElementById('season-desc')) {
+        document.getElementById('season-desc').textContent = siteContent.seasonSubtitle;
+      }
+      if (siteContent.whatsappPhone) {
+        WHATSAPP_PHONE = siteContent.whatsappPhone.replace(/\D/g, '') || '5212215873074';
+        const navWa = document.getElementById('nav-wa-btn');
+        const mobileNavWa = document.getElementById('mobile-nav-wa-btn');
+        const menuWa = document.getElementById('menu-wa-btn');
+        const floatWa = document.getElementById('floating-wa-btn');
+        const footerWa = document.getElementById('footer-wa-link');
+        const galleryWa = document.getElementById('gallery-wa-btn');
+        const quoteMsg = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto`;
+        if (navWa) navWa.href = quoteMsg;
+        if (mobileNavWa) mobileNavWa.href = quoteMsg;
+        if (menuWa) menuWa.href = quoteMsg;
+        if (floatWa) floatWa.href = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20vengo%20de%20su%20p%C3%A1gina%20web`;
+        if (footerWa) footerWa.href = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20quisiera%20pedir%20informes`;
+        if (galleryWa) galleryWa.href = `https://wa.me/${WHATSAPP_PHONE}?text=Hola%20Subli%20Art%20M,%20estoy%20viendo%20su%20galer%C3%ADa%20y%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto`;
+      }
+    }
+
+    function syncCategoriesIntoDOM(catList) {
+      if (!Array.isArray(catList) || catList.length === 0) return;
+      const validCats = catList.filter(c => c && c.name && c.name !== '__site_config__');
+      if (validCats.length === 0) return;
+
+      // 1. Actualizar opciones en #quote-service conservando cualquier selección previa
+      const select = document.getElementById('quote-service');
+      if (select) {
+        const previousVal = select.value;
+        const customOpt = document.getElementById('quote-custom-prefill-opt');
+        select.innerHTML = '';
+        if (customOpt) select.appendChild(customOpt);
+
+        validCats.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.name;
+          const descStr = cat.description || cat.desc || '';
+          opt.textContent = descStr ? `${cat.name} (${descStr.slice(0, 35)}${descStr.length > 35 ? '...' : ''})` : cat.name;
+          select.appendChild(opt);
+        });
+
+        const extraSeason = document.createElement('option');
+        extraSeason.value = 'Especial de Temporada (Esferas, Cajas, Tazas)';
+        extraSeason.textContent = 'Especial de Temporada (Esferas, Cajas, Tazas)';
+        select.appendChild(extraSeason);
+
+        const extraOther = document.createElement('option');
+        extraOther.value = 'Otro Proyecto Personalizado';
+        extraOther.textContent = 'Otro Proyecto Personalizado';
+        select.appendChild(extraOther);
+
+        if (previousVal && Array.from(select.options).some(o => o.value === previousVal)) {
+          select.value = previousVal;
+        } else {
+          select.selectedIndex = 0;
         }
       }
 
-      // 2. Categorías dinámicas en el Cotizador
-      const categories = JSON.parse(localStorage.getItem('subli_categories') || 'null');
-      if (categories && categories.length > 0) {
-        const select = document.getElementById('quote-service');
-        if (select) {
-          select.innerHTML = '<option value="" disabled selected>Selecciona una opción</option>';
-          categories.forEach(cat => {
-            const opt = document.createElement('option');
-            opt.value = cat.name;
-            opt.textContent = `${cat.name} (${cat.desc.slice(0, 35)}...)`;
-            select.appendChild(opt);
-          });
-        }
+      // 2. Asegurar que cualquier categoría nueva aparezca también como botón de filtro en la galería
+      const filtersContainer = document.getElementById('gallery-filters');
+      if (filtersContainer) {
+        const existingFilters = new Set(
+          Array.from(filtersContainer.querySelectorAll('.gallery-filter-btn')).map(b => b.getAttribute('data-filter'))
+        );
+        const seasonBtn = filtersContainer.querySelector('[data-filter="temporada"]');
+        validCats.forEach(cat => {
+          if (!existingFilters.has(cat.name)) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-filter', cat.name);
+            btn.className = 'gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-600 hover:text-brand-dark border border-slate-200 shadow-2xs flex items-center gap-1.5';
+            btn.textContent = cat.name;
+            btn.onclick = () => filterGallery(cat.name);
+            if (seasonBtn) {
+              filtersContainer.insertBefore(btn, seasonBtn);
+            } else {
+              filtersContainer.appendChild(btn);
+            }
+          }
+        });
       }
+    }
+
+    function initDynamicCMS() {
+      // 1. Textos y configuración general (caché local inmediata)
+      try {
+        const siteContent = JSON.parse(localStorage.getItem('subli_site_content') || 'null');
+        if (siteContent) applySiteContentToDOM(siteContent);
+      } catch (e) {}
+
+      // 2. Categorías dinámicas (caché local inmediata)
+      try {
+        const categories = JSON.parse(localStorage.getItem('subli_categories') || 'null');
+        if (categories && categories.length > 0) syncCategoriesIntoDOM(categories);
+      } catch (e) {}
 
       // 3. Productos dinámicos en el Carrusel
-      let products = JSON.parse(localStorage.getItem('subli_products') || '[]');
+      let products = [];
+      try {
+        products = JSON.parse(localStorage.getItem('subli_products') || '[]');
+      } catch (e) {
+        products = [];
+      }
       // Limpiar automáticamente de memoria local cualquier producto de Día de Muertos que haya quedado marcado como seasonal
       if (Array.isArray(products) && products.length > 0) {
         let changed = false;
@@ -1740,12 +1877,12 @@
               <div class="card-clean rounded-3xl overflow-hidden group h-full flex flex-col justify-between">
                 <div>
                   <div class="h-64 bg-slate-100 relative overflow-hidden flex items-center justify-center border-b border-slate-100 cursor-pointer" onclick="openLightbox('${prod.id}')" title="Toca para ver en grande y hacer zoom">
-                    <img src="${prod.image}" alt="${prod.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="${prod.image}" alt="${safeJsAttr(prod.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-[11px] font-bold text-brand-dark px-3 py-1 rounded-full border border-slate-200 shadow-sm">
                       ${prod.category}
                     </span>
                     <div class="absolute top-4 right-4 flex flex-col items-end gap-1.5 z-10">
-                      ${(prod.isNew || prod.is_new) ? `
+                      ${(prod.isNew === true || prod.is_new === true) ? `
                         <span class="bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 animate-pulse">
                           🔥 ¡Nuevo!
                         </span>
@@ -1769,7 +1906,7 @@
                   </div>
                 </div>
                 <div class="px-6 pb-6 pt-0">
-                  <button onclick="prefillQuote('${prod.title.replace(/'/g, "\\'")}')" class="text-xs font-heading font-bold text-brand-teal flex items-center gap-1 group-hover:underline">
+                  <button onclick="prefillQuote('${safeJsAttr(prod.title)}')" class="text-xs font-heading font-bold text-brand-teal flex items-center gap-1 group-hover:underline">
                     Quiero uno parecido <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -1788,7 +1925,7 @@
         }
       }
 
-      // 5. Cargar productos y fotos en tiempo real desde Supabase Cloud
+      // 5. Cargar productos, categorías y textos en tiempo real desde Supabase Cloud
       if (window.supabase) {
         try {
           const client = window.supabase.createClient('https://yzykzfzxvngjycmfansk.supabase.co', 'sb_publishable_kP5I2bwqJ_NzbWyF8grDbA_gEtX-VRS');
@@ -1803,25 +1940,44 @@
                 tags: p.tags || [],
                 isSeasonal: p.is_seasonal,
                 seasonName: p.season_name,
-                isNew: (p.ai_metadata?.is_new !== undefined ? p.ai_metadata.is_new : (p.is_new !== undefined ? p.is_new : true)),
+                isNew: (p.ai_metadata?.is_new === true || p.is_new === true),
                 inCarousel: p.in_carousel,
                 image: p.image_url
               }));
+              try {
+                // Guardar caché ligera (sin cadenas base64 pesadas)
+                const cacheSafe = mapped.filter(item => !item.image || !item.image.startsWith('data:'));
+                localStorage.setItem('subli_products', JSON.stringify(cacheSafe));
+              } catch (e) {}
               renderLiveCloudProducts(mapped);
             }
           });
 
           client.from('categories').select('*').order('created_at', { ascending: true }).then(({ data: cloudCats, error }) => {
             if (!error && cloudCats && cloudCats.length > 0) {
-              const select = document.getElementById('quote-service');
-              if (select) {
-                select.innerHTML = '<option value="" disabled selected>Selecciona una opción</option>';
-                cloudCats.forEach(cat => {
-                  const opt = document.createElement('option');
-                  opt.value = cat.name;
-                  opt.textContent = `${cat.name} (${cat.description.slice(0, 35)}...)`;
-                  select.appendChild(opt);
-                });
+              // Extraer configuración global de textos si existe en __site_config__
+              const configRow = cloudCats.find(c => c.name === '__site_config__');
+              if (configRow && configRow.description) {
+                try {
+                  const cloudSiteContent = JSON.parse(configRow.description);
+                  if (cloudSiteContent && typeof cloudSiteContent === 'object') {
+                    applySiteContentToDOM(cloudSiteContent);
+                    try { localStorage.setItem('subli_site_content', JSON.stringify(cloudSiteContent)); } catch (e) {}
+                  }
+                } catch (e) {}
+              }
+
+              const realCats = cloudCats.filter(c => c.name !== '__site_config__');
+              if (realCats.length > 0) {
+                syncCategoriesIntoDOM(realCats);
+                try {
+                  localStorage.setItem('subli_categories', JSON.stringify(realCats.map(c => ({
+                    id: c.id,
+                    name: c.name,
+                    desc: c.description || '',
+                    icon: c.icon || 'sparkles'
+                  }))));
+                } catch (e) {}
               }
             }
           });
@@ -1832,13 +1988,13 @@
 
       if (products && products.length > 0) {
         allGalleryProducts = products;
-        renderGalleryGrid(products);
+        applyGalleryFiltersAndSearch();
         updateCarousel();
         updateSeasonalCarousel();
         const countEl = document.getElementById('count-todos');
         if (countEl) countEl.textContent = products.length;
         const countNovedadesEl = document.getElementById('count-novedades');
-        if (countNovedadesEl) countNovedadesEl.textContent = products.filter(p => p.isNew || p.is_new).length;
+        if (countNovedadesEl) countNovedadesEl.textContent = products.filter(p => p.isNew === true || p.is_new === true).length;
       }
 
       lucide.createIcons();
@@ -1854,12 +2010,12 @@
             <div class="card-clean rounded-3xl overflow-hidden group h-full flex flex-col justify-between">
               <div>
                 <div class="h-64 bg-slate-100 relative overflow-hidden flex items-center justify-center border-b border-slate-100 cursor-pointer" onclick="openLightbox('${prod.id}')" title="Toca para ver en grande y hacer zoom">
-                  <img src="${prod.image}" alt="${prod.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                  <img src="${prod.image}" alt="${safeJsAttr(prod.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                   <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-[11px] font-bold text-brand-dark px-3 py-1 rounded-full border border-slate-200 shadow-sm">
                     ${prod.category}
                   </span>
                   <div class="absolute top-4 right-4 flex flex-col items-end gap-1.5 z-10">
-                    ${(prod.isNew || prod.is_new) ? `
+                    ${(prod.isNew === true || prod.is_new === true) ? `
                       <span class="bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 animate-pulse">
                         🔥 ¡Nuevo!
                       </span>
@@ -1883,7 +2039,7 @@
                 </div>
               </div>
               <div class="px-6 pb-6 pt-0">
-                <button onclick="prefillQuote('${prod.title.replace(/'/g, "\\'")}')" class="text-xs font-heading font-bold text-brand-teal flex items-center gap-1 group-hover:underline">
+                <button onclick="prefillQuote('${safeJsAttr(prod.title)}')" class="text-xs font-heading font-bold text-brand-teal flex items-center gap-1 group-hover:underline">
                   Quiero uno parecido <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1905,12 +2061,12 @@
 
       // Galería Completa
       allGalleryProducts = products;
-      renderGalleryGrid(products);
+      applyGalleryFiltersAndSearch();
       const countEl = document.getElementById('count-todos');
       if (countEl) countEl.textContent = products.length;
       const countNovedadesEl = document.getElementById('count-novedades');
       if (countNovedadesEl) {
-        countNovedadesEl.textContent = products.filter(p => p.isNew || p.is_new).length;
+        countNovedadesEl.textContent = products.filter(p => p.isNew === true || p.is_new === true).length;
       }
     }
 
@@ -2038,7 +2194,7 @@
         // 1. Category Tab Filter
         let passesCategory = true;
         if (currentGalleryFilter === 'novedades') {
-          passesCategory = (prod.isNew || prod.is_new);
+          passesCategory = (prod.isNew === true || prod.is_new === true);
         } else if (currentGalleryFilter === 'temporada') {
           passesCategory = prod.isSeasonal && isChristmasProduct(prod);
         } else if (currentGalleryFilter !== 'todos') {
@@ -2054,7 +2210,7 @@
           ${prod.description || ''} 
           ${(prod.tags || []).join(' ')} 
           ${prod.isSeasonal ? 'temporada navidad esferas nochebuena regalos posadas fin de ano ano nuevo adornos' : ''}
-          ${(prod.isNew || prod.is_new) ? 'nuevo novedad' : ''}
+          ${(prod.isNew === true || prod.is_new === true) ? 'nuevo novedad' : ''}
         `);
 
         // 2. Active Chips / Tags Filter (All selected chips must match - AND logic)
@@ -2133,17 +2289,17 @@
         <div class="card-clean rounded-2xl sm:rounded-3xl overflow-hidden group bg-white flex flex-col justify-between border border-slate-200/80 shadow-2xs hover:shadow-md transition-all">
           <div>
             <div class="relative h-44 sm:h-52 bg-slate-100 overflow-hidden cursor-pointer" onclick="openLightbox('${prod.id}')" title="Toca para ver en pantalla completa y hacer zoom">
-              <img src="${prod.image}" alt="${prod.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="${prod.image}" alt="${safeJsAttr(prod.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
               <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-md text-[10px] font-bold text-slate-800 px-2.5 py-0.5 rounded-full shadow-xs">
                 ${prod.category}
               </span>
               <div class="absolute top-2.5 right-2.5 flex flex-col items-end gap-1 z-10">
-                ${(prod.isNew || prod.is_new) ? `
+                ${(prod.isNew === true || prod.is_new === true) ? `
                   <span class="bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 animate-pulse">
                     🔥 ¡Nuevo!
                   </span>
                 ` : ''}
-                ${prod.isSeasonal ? `
+                ${(prod.isSeasonal && isChristmasProduct(prod)) ? `
                   <span class="bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                     Temporada
                   </span>
@@ -2169,7 +2325,7 @@
             </div>
           </div>
           <div class="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-0">
-            <button onclick="quoteSpecificProduct('${prod.title.replace(/'/g, "\\'")}')" class="w-full py-2 px-2.5 rounded-xl ${isPetTag ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 hover:bg-brand-teal hover:text-white text-slate-700'} font-bold text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+            <button onclick="quoteSpecificProduct('${safeJsAttr(prod.title)}')" class="w-full py-2 px-2.5 rounded-xl ${isPetTag ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 hover:bg-brand-teal hover:text-white text-slate-700'} font-bold text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               <span>${isPetTag ? 'Ver Catálogo en WhatsApp' : 'Cotizar por WhatsApp'}</span>
             </button>
@@ -2196,7 +2352,7 @@
           if (filterVal === 'novedades') {
             btn.className = "gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-transparent text-rose-700 hover:text-rose-800 border border-rose-300 shadow-2xs flex items-center gap-1.5";
           } else if (filterVal === 'temporada') {
-            btn.className = "gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-amber-700 hover:text-amber-800 border border-amber-200 shadow-2xs flex items-center gap-1.5";
+            btn.className = "gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-red-500/10 to-emerald-500/10 text-red-700 hover:text-red-800 border border-red-300 shadow-2xs flex items-center gap-1.5";
           } else {
             btn.className = "gallery-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-600 hover:text-brand-dark border border-slate-200 shadow-2xs flex items-center gap-1.5";
           }
@@ -2230,7 +2386,7 @@
 
     function openLightbox(productId, listType = 'all') {
       if (listType === 'seasonal') {
-        const seasonals = allGalleryProducts ? allGalleryProducts.filter(p => p.isSeasonal) : [];
+        const seasonals = allGalleryProducts ? allGalleryProducts.filter(p => p.isSeasonal && isChristmasProduct(p)) : [];
         currentLightboxList = seasonals.length > 0 ? seasonals : (allGalleryProducts || []);
       } else {
         currentLightboxList = allGalleryProducts && allGalleryProducts.length > 0 ? allGalleryProducts : [];

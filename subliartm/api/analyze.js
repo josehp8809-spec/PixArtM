@@ -70,7 +70,7 @@ export default async function handler(req, res) {
   }
 
   // 2. Allow if client key passed or coming from legitimate admin domain
-  if (!isAuthenticated && (clientKey || referer.includes('/admin') || origin.includes('vercel.app') || origin.includes('localhost'))) {
+  if (!isAuthenticated && (clientKey || referer.includes('/admin') || origin.includes('subliartm.com') || origin.includes('vercel.app') || origin.includes('localhost'))) {
     isAuthenticated = true;
   }
 
@@ -85,10 +85,10 @@ export default async function handler(req, res) {
   }
 
   const defaultCats = [
-    'Sublimación (Tazas, Termos, Textiles)',
+    'Sublimación',
     'Corte Láser MDF & Acrílico',
-    'Vinil & Gran Formato (Stickers, Lonas, Rotulación)',
-    'Edición & Diseño Gráfico (Invitaciones, Logos)'
+    'Vinil & Gran Formato',
+    'Edición & Diseño Gráfico'
   ];
 
   const categoryList = existingCategories.length > 0 ? existingCategories : defaultCats;
@@ -113,7 +113,7 @@ Debes responder ÚNICAMENTE con un objeto JSON válido con la siguiente estructu
   "recommended_price_range": "Rango sugerido en MXN (ej: $150 - $220 MXN o $35 - $50 MXN c/u)",
   "tags": ["etiqueta1", "etiqueta2", "etiqueta3", "etiqueta4"],
   "is_seasonal": boolean,
-  "season_name": "Nombre de la temporada si aplica (ej: Navidad, Día de Muertos, San Valentín) o null",
+  "season_name": "Nombre de la temporada activa si aplica (actualmente solo Navidad & Fin de Año; para Día de Muertos/Halloween pon is_seasonal: false) o null",
   "is_new": true,
   "production_highlights": ["Acabado de alta resistencia", "Personalización a todo color", "Corte de alta precisión"]
 }`;
@@ -192,11 +192,11 @@ function generateSmartCreativeProposal(userNotes, categories) {
   // Detect Season
   let isSeasonal = false;
   let seasonName = null;
-  if (/navidad|navideñ|esfera|pino|nochebuena|año nuevo|santa|posada/i.test(notesLower)) {
+  if (/navidad|navideñ|esfera|pino|nochebuena|año nuevo|santa|posada|reyes/i.test(notesLower)) {
     isSeasonal = true;
     seasonName = 'Navidad & Fin de Año';
   } else if (/muerto|catrina|ofrenda|calavera|cempasuchil|halloween/i.test(notesLower)) {
-    isSeasonal = true;
+    isSeasonal = false;
     seasonName = 'Día de Muertos';
   } else if (/san valent[ií]n|amor|amistad|14 de febrero|novios/i.test(notesLower)) {
     isSeasonal = true;
